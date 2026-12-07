@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>知栈 · 计算机专业核心课程智能学习台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="hd-left">
+    <div class="logo">知<span>栈</span></div>
+    <div>
+      <h1>计算机专业核心课程智能学习台</h1>
+      <p class="slogan">知识点地图 · 智能自测 · 错题本 · AI 答疑 —— 把四门主干课装进一个工具</p>
+    </div>
+  </div>
+  <div class="hd-right">
+    <span class="badge-label">今日目标</span>
+    <strong id="hd-goal">做 10 道题</strong>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="map">① 知识地图</button>
+  <button class="tab" data-tab="quiz">② 智能自测</button>
+  <button class="tab" data-tab="wrong">③ 错题本 <span id="badge" class="badge">0</span></button>
+  <button class="tab" data-tab="ai">④ AI 答疑</button>
+  <button class="tab" data-tab="dash">⑤ 学习看板</button>
+</nav>
+
+<main>
+
+<!-- ① 知识地图 -->
+<section id="map-view" class="view">
+  <div class="panel toolbar">
+    <div id="course-chips" class="chips"></div>
+    <div class="search-row">
+      <input id="kp-search" type="text" placeholder="搜索知识点标题或内容关键词…">
+      <button id="kp-search-btn" class="primary">搜索</button>
+      <button id="kp-reset-btn" class="ghost">全部</button>
+    </div>
+  </div>
+  <div id="kp-list" class="kp-list"></div>
+  <p class="foot-note">注：知识点依据主流教材通用表述整理，教材版本不同可能存在差异，考试与作业请以任课教师资料为准。</p>
+</section>
+
+<!-- ② 智能自测 -->
+<section id="quiz-view" class="view" style="display:none">
+  <div class="panel form-panel" id="quiz-setup">
+    <h2>开始一次自测</h2>
+    <div class="form-row">
+      <label>课程
+        <select id="quiz-course"><option value="all">全部课程</option></select>
+      </label>
+      <label>题量
+        <select id="quiz-count">
+          <option value="5">5 题</option>
+          <option value="10" selected>10 题</option>
+          <option value="15">15 题</option>
+          <option value="20">20 题</option>
+        </select>
+      </label>
+      <label>难度
+        <select id="quiz-level">
+          <option value="all" selected>不限</option>
+          <option value="1">基础</option>
+          <option value="2">进阶</option>
+          <option value="3">挑战</option>
+        </select>
+      </label>
+      <button id="quiz-start" class="primary big">开始答题</button>
+    </div>
+    <p class="hint">答错的题目会自动进入错题本，可随时回看解析。</p>
+  </div>
+
+  <div id="quiz-running" style="display:none">
+    <div class="quiz-head">
+      <span id="quiz-progress">第 1 / 10 题</span>
+      <div class="progress"><div id="quiz-bar"></div></div>
+      <span id="quiz-timer">00:00</span>
+    </div>
+    <div class="panel question-card">
+      <div class="q-tag" id="q-tag"></div>
+      <h3 id="q-stem"></h3>
+      <div id="q-options" class="options"></div>
+      <div class="q-actions">
+        <button id="q-submit" class="primary">提交答案</button>
+        <button id="q-next" class="ghost" style="display:none">下一题 →</button>
+      </div>
+      <div id="q-feedback" class="feedback" style="display:none"></div>
+    </div>
+  </div>
+
+  <div id="quiz-result" class="panel" style="display:none">
+    <h2>本次自测结果</h2>
+    <div class="score-line"><span id="score-big">0</span><div><p id="score-detail"></p><p id="score-comment" class="muted"></p></div></div>
+    <div id="result-list" class="result-list"></div>
+    <div class="q-actions">
+      <button id="quiz-again" class="primary">再来一组</button>
+      <button id="quiz-back" class="ghost">返回设置</button>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 错题本 -->
+<section id="wrong-view" class="view" style="display:none">
+  <div class="panel toolbar">
+    <div id="wrong-course-chips" class="chips"></div>
+    <div class="search-row">
+      <button id="wrong-review" class="primary">错题库随机练 5 题</button>
+      <button id="wrong-clear" class="danger-ghost">清空错题本</button>
+    </div>
+  </div>
+  <div id="wrong-list" class="wrong-list"></div>
+</section>
+
+<!-- ④ AI 答疑 -->
+<section id="ai-view" class="view" style="display:none">
+  <div class="ai-layout">
+    <div class="panel chat-panel">
+      <div class="chat-head">
+        <h2>AI 学习答疑</h2>
+        <span id="ai-mode" class="mode-tag">离线知识库模式</span>
+      </div>
+      <div id="chat-log" class="chat-log">
+        <div class="msg bot">你好，我是知栈答疑助手。我可以回答四门课程的概念性问题。<br>例如试试：<b>「TCP 和 UDP 有什么区别？」</b> 或 <b>「进程和线程的区别？」</b></div>
+      </div>
+      <div class="chat-input">
+        <input id="chat-box" type="text" placeholder="输入你的问题，回车发送…">
+        <button id="chat-send" class="primary">发送</button>
+      </div>
+      <div class="quick-q">
+        <span>快捷提问：</span>
+        <button class="quick" data-q="什么是形参和实参？">形参和实参</button>
+        <button class="quick" data-q="栈和队列的区别是什么？">栈 vs 队列</button>
+        <button class="quick" data-q="死锁产生的条件有哪些？">死锁条件</button>
+        <button class="quick" data-q="三次握手的过程是什么？">三次握手</button>
+      </div>
+    </div>
+    <div class="panel settings-panel">
+      <h3>接入真实大模型（可选）</h3>
+      <p class="muted small">默认使用内置知识库离线作答，完全不联网。如需更自由的问答，可填入自己的 API Key 接入 DeepSeek。</p>
+      <label class="field">API Key <input id="api-key" type="password" placeholder="sk-…（仅保存在本机浏览器）"></label>
+      <label class="field">API 地址 <input id="api-url" type="text" value="https://api.deepseek.com/chat/completions"></label>
+      <label class="field">模型 <input id="api-model" type="text" value="deepseek-chat"></label>
+      <div class="q-actions">
+        <button id="api-save" class="primary">保存设置</button>
+        <button id="api-clear" class="ghost">清除 Key</button>
+      </div>
+      <p class="small muted">安全提示：Key 仅存于本机 localStorage，不会上传到任何第三方。公共电脑请勿保存。</p>
+      <hr>
+      <h3>答疑范围声明</h3>
+      <ul class="small muted">
+        <li>只回答 C 语言、数据结构、计算机网络、操作系统相关问题；</li>
+        <li>概念性问题优先依据内置知识点库，不凭记忆编造数值；</li>
+        <li>超出范围的问题礼貌拒答，考试真题答案请自行推导。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ⑤ 学习看板 -->
+<section id="dash-view" class="view" style="display:none">
+  <div class="stat-grid">
+    <div class="stat-card"><span>累计答题</span><strong id="st-total">0</strong><em>道</em></div>
+    <div class="stat-card"><span>累计正确</span><strong id="st-right">0</strong><em>道</em></div>
+    <div class="stat-card"><span>正确率</span><strong id="st-rate">—</strong><em>%</em></div>
+    <div class="stat-card"><span>错题待复习</span><strong id="st-wrong">0</strong><em>道</em></div>
+  </div>
+  <div class="panel">
+    <h2>各课程掌握度</h2>
+    <div id="course-bars" class="bars"></div>
+    <p class="small muted">掌握度 = 该课程答对题数 ÷ 该课程累计答题数，按已答题目动态计算。</p>
+  </div>
+  <div class="panel">
+    <h2>最近答题记录</h2>
+    <div id="recent-log" class="recent-log"></div>
+  </div>
+  <div class="panel">
+    <h2>数据管理</h2>
+    <p class="small muted">学习数据保存在本机浏览器 localStorage 中。更换电脑或清除浏览器数据会丢失，建议定期导出备份。</p>
+    <div class="q-actions">
+      <button id="export-data" class="primary">导出学习数据（JSON）</button>
+      <button id="import-data-btn" class="ghost">导入数据</button>
+      <input id="import-data-file" type="file" accept=".json" style="display:none">
+      <button id="reset-data" class="danger-ghost">重置全部数据</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>知栈 · 《人工智能通识》课程综合设计作品 · 数据仅供参考，请以教材与教师资料为准</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
